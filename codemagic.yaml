@@ -1,0 +1,31 @@
+workflows:
+  ios-ipa-workflow:
+    name: Build LockScreen Studio IPA
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode Project
+        script: xcodegen generate
+      - name: Build Unsigned Archive
+        script: |
+          xcodebuild \
+            -project LockScreenStudio.xcodeproj \
+            -scheme LockScreenStudio \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/LockScreenStudio.xcarchive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            archive
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -r build/LockScreenStudio.xcarchive/Products/Applications/LockScreenStudio.app Payload/
+          zip -r LockScreenStudio-Unsigned.ipa Payload
+    artifacts:
+      - LockScreenStudio-Unsigned.ipa
