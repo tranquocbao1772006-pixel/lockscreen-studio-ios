@@ -49,7 +49,7 @@ final class SharedStore: ObservableObject {
 
     func saveState() {
         let defaults = UserDefaults(suiteName: Self.appGroupId) ?? .standard
-        if let data = try? JSONDecoder().encode(state) {
+        if let data = try? JSONEncoder().encode(state) {
             defaults.set(data, forKey: Self.stateKey)
         }
     }
