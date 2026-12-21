@@ -49,7 +49,7 @@ final class SharedStore: ObservableObject {
 
     func saveState() {
         let defaults = UserDefaults(suiteName: Self.appGroupId) ?? .standard
-        if let data = try? JSONEncoder().encode(state) {
+        if let data = try? JSONDecoder().encode(state) {
             defaults.set(data, forKey: Self.stateKey)
         }
     }
@@ -63,7 +63,7 @@ final class SharedStore: ObservableObject {
     }
 
     func saveMemoryImage(_ image: UIImage) {
-        guard let url = containerURL?.appendingPathComponent(Self.photoFileName),
+        guard let url = Self.containerURL?.appendingPathComponent(Self.photoFileName),
               let jpeg = image.jpegData(compressionQuality: 0.85) else { return }
         try? jpeg.write(to: url)
         DispatchQueue.main.async {
